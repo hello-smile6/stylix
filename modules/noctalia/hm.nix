@@ -1,11 +1,12 @@
-{ mkTarget, ... }:
+{ lib, mkTarget, config, ... }:
 let
   theme = "stylix";
+  shouldEnable = (config.programs.noctalia ? enable && config.programs.noctalia.enable);
 in
 mkTarget {
   config = [
     ({ colors }: {
-      programs.noctalia = {
+      programs.noctalia = lib.optionalAttrs shouldEnable {
         settings.theme = {
           source = "custom";
           custom_palette = theme;
@@ -61,19 +62,29 @@ mkTarget {
       };
     })
     ({ polarity }: {
-      programs.noctalia.settings.theme.mode =
-        if polarity == "dark" then polarity else "light";
+      programs.noctalia = lib.optionalAttrs shouldEnable {
+        settings.theme.mode =
+          if polarity == "dark" then polarity else "light";
+      };
     })
     ({ opacity }: {
-      programs.noctalia.settings = {
-        dock.background_opacity = opacity.desktop;
-        notification.background_opacity = opacity.popups;
-        osd.background_opacity = opacity.popups;
+      programs.noctalia = lib.optionalAttrs shouldEnable {
+        settings = {
+          dock.background_opacity = opacity.desktop;
+          notification.background_opacity = opacity.popups;
+          osd.background_opacity = opacity.popups;
+        };
       };
     })
     ({ fonts }: {
-      programs.noctalia.settings.shell.font_family = fonts.sansSerif.name;
+      programs.noctalia = lib.optionalAttrs shouldEnable {
+        settings.shell.font_family = fonts.sansSerif.name;
+      };
     })
-    ({ image }: { programs.noctalia.settings.wallpaper.default.path = image; })
+    ({ image }: {
+      programs.noctalia = lib.optionalAttrs shouldEnable {
+        settings.wallpaper.default.path = image;
+      };
+    })
   ];
 }
